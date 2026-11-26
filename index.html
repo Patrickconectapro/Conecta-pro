@@ -49,7 +49,7 @@
   <header>
     <div class="top-bar">
       <div class="logo">Conecta<span>Pro</span></div>
-      <a href="https://forms.gle" target="_blank" class="btn-pro-top">+ Sou Profissional</a>
+      <a href="#" class="btn-pro-top link-cadastro">+ Sou Profissional</a>
     </div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Buscar serviço, nome ou bairro..." onkeyup="filtrarProfissionais()" />
@@ -83,7 +83,7 @@
     <div class="cta-banner">
       <h4>Trabalha por conta própria?</h4>
       <p>Cadastre seus serviços sem pagar moedas caras por orçamento. Aproveite 30 dias grátis na nossa plataforma!</p>
-      <a href="https://forms.gle" target="_blank">Cadastrar meu serviço grátis</a>
+      <a href="#" class="link-cadastro">Cadastrar meu serviço grátis</a>
     </div>
   </div>
 
@@ -92,13 +92,19 @@
       <span>🔍</span>
       <span>Buscar</span>
     </a>
-    <a href="https://forms.gle" target="_blank" class="nav-item">
+    <a href="#" class="nav-item link-cadastro">
       <span>👷</span>
       <span>Sou Profissional</span>
     </a>
   </nav>
 
   <script>
+    const formUrl = "https://" + "forms.gle/wws6ZEuodJXqFTXq6";
+    document.querySelectorAll(".link-cadastro").forEach(el => {
+      el.href = formUrl;
+      el.target = "_blank";
+    });
+
     const profissionais = [
       {
         nome: "Patrick de Souza",
@@ -121,8 +127,9 @@
       }
 
       container.innerHTML = lista.map(pro => {
-        const iniciais = pro.nome.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase();
-        const msgZap = encodeURIComponent(`Olá ${pro.nome}! Vi seu perfil de ${pro.categoria} no aplicativo Conecta Pro e gostaria de solicitar um orçamento.`);
+        const iniciais = pro.nome.split(" ").map(n => n.charAt(0)).slice(0, 2).join("").toUpperCase();
+        const msgZap = encodeURIComponent("Olá " + pro.nome + "! Vi seu perfil de " + pro.categoria + " no aplicativo Conecta Pro e gostaria de solicitar um orçamento.");
+        const linkZap = "https://" + "wa.me/" + pro.whatsapp + "?text=" + msgZap;
         return `
           <div class="pro-card">
             <div class="pro-header">
@@ -134,7 +141,7 @@
             </div>
             <div class="pro-location">📍 ${pro.cidade}</div>
             <div class="pro-desc">${pro.descricao}</div>
-            <a href="https://wa.me{pro.whatsapp}?text=${msgZap}" target="_blank" class="btn-whatsapp">
+            <a href="${linkZap}" target="_blank" class="btn-whatsapp">
               💬 Chamar no WhatsApp
             </a>
           </div>
