@@ -50,6 +50,16 @@
     .pro-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 4px; }
     .btn-share-profile { background-color: transparent; color: #38bdf8; border: 1px solid #0284c7; font-weight: 800; font-size: 14px; padding: 12px 14px; border-radius: 12px; cursor: pointer; }
     .btn-whatsapp { background-color: #22c55e; color: #052e16; font-weight: 800; font-size: 15px; text-align: center; padding: 12px; border-radius: 12px; text-decoration: none; display: block; }
+    .rating { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475569; }
+    .rating .stars { color: #f59e0b; font-size: 16px; letter-spacing: 1px; }
+    .review { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #334155; line-height: 1.45; margin-bottom: 8px; }
+    .review strong { color: #0f172a; }
+    .review .review-stars { color: #f59e0b; }
+    .gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .gallery img { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; border: 1px solid #e2e8f0; flex-shrink: 0; }
+    .pro-actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn-avaliar { background-color: #fffbeb; color: #92400e; border: 1px solid #f59e0b; font-weight: 800; font-size: 14px; padding: 11px 12px; border-radius: 12px; cursor: pointer; text-decoration: none; text-align: center; }
+    .btn-fotos { background-color: #eff6ff; color: #0369a1; border: 1px solid #0284c7; font-weight: 800; font-size: 14px; padding: 11px 12px; border-radius: 12px; cursor: pointer; text-decoration: none; text-align: center; }
     .how-it-works { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; margin-top: 24px; }
     .how-it-works h2 { font-size: 17px; margin-bottom: 14px; }
     .steps { display: grid; gap: 14px; }
@@ -145,6 +155,10 @@
           <span class="step-number">3</span>
           <p><strong>Receba pedidos direto no WhatsApp</strong>, sem pagar moedas caras só para tentar fechar um orçamento. Aproveite 30 dias grátis.</p>
         </div>
+        <div class="step">
+          <span class="step-number">4</span>
+          <p><strong>Mostre seu trabalho e ganhe avaliações</strong>: envie fotos dos serviços que você já fez e receba estrelas e comentários de clientes, que aparecem no seu perfil.</p>
+        </div>
       </div>
     </section>
 
@@ -171,6 +185,14 @@
       <details>
         <summary>Como contratar com mais segurança?</summary>
         <p>Peça referências ou fotos de trabalhos anteriores, confirme o valor total e o prazo antes de começar e guarde a conversa combinada.</p>
+      </details>
+      <details>
+        <summary>Como funcionam as avaliações?</summary>
+        <p>Depois do serviço, o cliente pode avaliar o profissional com estrelas de 1 a 5 e deixar um comentário. As avaliações passam por uma conferência antes de aparecer no perfil, para evitar avaliações falsas.</p>
+      </details>
+      <details>
+        <summary>Como coloco fotos dos meus trabalhos no perfil?</summary>
+        <p>Toque em “Enviar fotos dos trabalhos” no seu perfil e mande as fotos pelo WhatsApp. Depois da conferência, as fotos aparecem no seu perfil para os clientes verem o que você já fez.</p>
       </details>
     </section>
 
@@ -208,6 +230,8 @@
 
   <script>
     const formUrl = "https://" + "forms.gle/wws6ZEuodJXqFTXq6";
+    const formAvaliacaoUrl = "https://docs.google.com/forms/d/e/1FAIpQLSdARxfx3bpxAV0VXhxQIMHH9oPVfLoSo8PPe_7ujiNcV7ISiA/viewform";
+    const whatsappAdmin = "5527997979584";
     document.querySelectorAll(".link-cadastro").forEach(el => {
       el.href = formUrl;
       el.target = "_blank";
@@ -227,7 +251,9 @@
         especialidade: "Esquadrias de alumínio, vidros e ACM",
         cidade: "Cariacica - ES",
         whatsapp: "5527997979584",
-        descricao: "Fabricação, instalação e manutenção de esquadrias de alumínio, vidros temperados, box para banheiro, janelas, portas, espelhos e ACM sob medida, com orçamento rápido pelo WhatsApp."
+        descricao: "Fabricação, instalação e manutenção de esquadrias de alumínio, vidros temperados, box para banheiro, janelas, portas, espelhos e ACM sob medida, com orçamento rápido pelo WhatsApp.",
+        avaliacoes: { media: 0, total: 0, comentarios: [] },
+        fotos: []
       }
     ];
 
@@ -279,6 +305,23 @@
         const msgZap = encodeURIComponent("Olá " + pro.nome + "! Vi seu perfil de " + profissao + " no Conecta Pro e gostaria de solicitar um orçamento.");
         const linkZap = "https://" + "wa.me/" + pro.whatsapp + "?text=" + msgZap;
         const badges = pro.categorias.map(categoria => `<span class="badge">${escaparHtml(categoria)}</span>`).join("");
+        const media = pro.avaliacoes ? pro.avaliacoes.media : 0;
+        const total = pro.avaliacoes ? pro.avaliacoes.total : 0;
+        const estrelasCheias = Math.round(media);
+        const estrelas = total > 0 ? "★".repeat(estrelasCheias) + "☆".repeat(5 - estrelasCheias) : "☆☆☆☆☆";
+        const textoAvaliacao = total > 0
+          ? media.toFixed(1).replace(".", ",") + " (" + total + (total === 1 ? " avaliação" : " avaliações") + ")"
+          : "Ainda sem avaliações – seja o primeiro a avaliar!";
+        const estrelasHtml = `<div class="rating"><span class="stars">${estrelas}</span><span>${textoAvaliacao}</span></div>`;
+        const comentariosHtml = pro.avaliacoes && pro.avaliacoes.comentarios.length > 0
+          ? pro.avaliacoes.comentarios.map(c => `<div class="review"><span class="review-stars">${"★".repeat(c.estrelas)}${"☆".repeat(5 - c.estrelas)}</span> “${escaparHtml(c.texto)}”<br><strong>— ${escaparHtml(c.autor || "Cliente")}</strong></div>`).join("")
+          : "";
+        const fotosHtml = pro.fotos && pro.fotos.length > 0
+          ? `<div class="gallery">${pro.fotos.map(f => `<img src="${escaparHtml(f)}" alt="Foto de trabalho de ${escaparHtml(pro.nome)}" loading="lazy">`).join("")}</div>`
+          : "";
+        const linkAvaliar = formAvaliacaoUrl + "?usp=pp_url&entry.2b489c7a=" + encodeURIComponent(pro.nome);
+        const msgFotos = encodeURIComponent("Olá! Sou " + pro.nome + ", profissional do Conecta Pro, e quero enviar fotos dos meus serviços para colocar no meu perfil.");
+        const linkFotos = "https://" + "wa.me/" + whatsappAdmin + "?text=" + msgFotos;
         return `
           <article class="pro-card">
             <div class="pro-header">
@@ -290,9 +333,16 @@
             </div>
             <div class="pro-location">📍 ${escaparHtml(pro.cidade)}</div>
             <p class="pro-desc"><strong>${escaparHtml(profissao)}.</strong> ${escaparHtml(pro.descricao)}</p>
+            ${estrelasHtml}
+            ${comentariosHtml}
+            ${fotosHtml}
             <div class="pro-actions">
               <a href="${linkZap}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 Chamar no WhatsApp</a>
               <button type="button" class="btn-share-profile" data-nome="${escaparHtml(pro.nome)}" data-profissao="${escaparHtml(profissao)}" data-cidade="${escaparHtml(pro.cidade)}">Compartilhar</button>
+            </div>
+            <div class="pro-actions-2">
+              <a href="${linkAvaliar}" target="_blank" rel="noopener noreferrer" class="btn-avaliar">⭐ Avaliar</a>
+              <a href="${linkFotos}" target="_blank" rel="noopener noreferrer" class="btn-fotos">📷 Enviar fotos dos trabalhos</a>
             </div>
           </article>
         `;
